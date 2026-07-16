@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal</title>
+    <style>
+        /* التنسيقات الأساسية */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        /* خلفية الشاشة الرئيسية (الصورة المرسلة) */
+        .bg-screen1 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('1001331784.jpg') no-repeat center center/cover;
+            z-index: 1;
+            transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            opacity: 0;
+        }
+
+        /* خلفية شاشة "Yes" المخصصة */
+        .bg-screen2 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('photo2.jpg') no-repeat center center/cover;
+            z-index: 1;
+            transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            opacity: 0;
+        }
+
+        /* التحكم في إظهار الخلفية النشطة */
+        .active-bg {
+            opacity: 1 !important;
+        }
+
+        /* الشاشات والانتقالات */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            transform: translateY(15px);
+            padding: 20px;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        /* تصميم الـ Glassmorphism الفاخر والواقعي */
+        .glass-card {
+            background: rgba(10, 5, 18, 0.4); 
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 
+                        inset 0 0 40px rgba(255, 255, 255, 0.03);
+            border-radius: 32px;
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            color: #fff;
+            transform: scale(0.92);
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .screen.active .glass-card {
+            transform: scale(1);
+        }
+
+        .glass-card h1 {
+            font-size: 2.8rem;
+            margin-bottom: 40px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* الأزرار ثلاثية الأبعاد الاحترافية وسلسة الحركة */
+        .buttons-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .btn-3d {
+            flex: 1;
+            padding: 16px 28px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            outline: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.4), 
+                        0 12px 24px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        background-color 0.2s ease, 
+                        box-shadow 0.2s ease;
+        }
+
+        .btn-3d:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 0 rgba(0, 0, 0, 0.3), 
+                        0 20px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), 
+                        0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        /* شاشات عرض الفيديوهات المخصصة (سواء لـ Yes أو No) */
+        .video-overlay-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .video-overlay-screen.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* خلفية معتمة مخصصة لصفحة فيديو Yes لتبرز الصورة الخلفية photo2.jpg تحتها */
+        #yesVideoScreen {
+            background: rgba(0, 0, 0, 0.5); 
+        }
+
+        /* خلفية سوداء بالكامل لصفحة فيديو No */
+        #noVideoScreen {
+            background: #000000;
+        }
+
+        .video-container {
+            width: 100%;
+            max-width: 640px;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8);
+            transform: scale(0.9);
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* تنسيق خاص بالفيديو الطولي (Portrait) */
+        .video-portrait {
+            aspect-ratio: 9/16 !important; /* يحول الأبعاد لتصبح طولية */
+            max-width: 360px !important;    /* عرض مناسب ومتناسق مع الشاشات المتنوعة */
+            max-height: 80vh !important;   /* يمنع نزول الفيديو أسفل حدود الشاشة */
+        }
+
+        .video-overlay-screen.active .video-container {
+            transform: scale(1);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* توافق الأبعاد على الهواتف */
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 40px 25px;
+            }
+            .glass-card h1 {
+                font-size: 2.2rem;
+                margin-bottom: 30px;
+            }
+            .btn-3d {
+                font-size: 1.15rem;
+                padding: 14px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ملفات الصوت المزامنة للضغط -->
+    <audio id="click-sound" src="click.mp3" preload="auto"></audio>
+
+    <!-- خلفيات الشاشات المتبادلة -->
+    <div class="bg-screen1 active-bg" id="bg1"></div>
+    <div class="bg-screen2" id="bg2"></div>
+
+    <!-- الصفحة الأولى (السؤال) -->
+    <div class="screen active" id="proposalScreen">
+        <div class="glass-card">
+            <h1>تتزوجيني؟</h1>
+            <div class="buttons-wrapper">
+                <button class="btn-3d" onclick="selectYes()">Yes</button>
+                <button class="btn-3d" onclick="selectNo()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة فيديو Yes (تظهر بالطول فوق خلفية photo2.jpg مع تظليل خفيف) -->
+    <div class="video-overlay-screen" id="yesVideoScreen">
+        <div class="video-container video-portrait"> 
+            <video id="yesVideo" src="yes_video.mp4" playsinline></video>
+        </div>
+    </div>
+
+    <!-- شاشة فيديو No (مستطيلة بالعرض مع خلفية سوداء بالكامل) -->
+    <div class="video-overlay-screen" id="noVideoScreen">
+        <div class="video-container">
+            <video id="noVideo" src="no_video.mp4" playsinline></video>
+        </div>
+    </div>
+
+    <script>
+        // تشغيل صوت نقرة زر سريع
+        function playClickSound() {
+            const clickSound = document.getElementById('click-sound');
+            clickSound.currentTime = 0;
+            clickSound.play().catch(() => {});
+        }
+
+        // عند الضغط على Yes
+        function selectYes() {
+            playClickSound();
+            
+            // تبديل الخلفيات بسلاسة (إظهار صورة photo2.jpg)
+            document.getElementById('bg1').classList.remove('active-bg');
+            document.getElementById('bg2').classList.add('active-bg');
+            
+            // إخفاء كارت السؤال
+            document.getElementById('proposalScreen').classList.remove('active');
+            
+            // إظهار شاشة الفيديو الطولي وتشغيل فيديو yes_video.mp4 تلقائياً
+            document.getElementById('yesVideoScreen').classList.add('active');
+            const yesVideo = document.getElementById('yesVideo');
+            yesVideo.currentTime = 0;
+            yesVideo.play().catch(() => {});
+        }
+
+        // عند الضغط على No
+        function selectNo() {
+            playClickSound();
+            
+            // إخفاء كارت السؤال
+            document.getElementById('proposalScreen').classList.remove('active');
+            
+            // إظهار شاشة الفيديو المستطيل وتشغيل فيديو no_video.mp4 تلقائياً
+            document.getElementById('noVideoScreen').classList.add('active');
+            const noVideo = document.getElementById('noVideo');
+            noVideo.currentTime = 0;
+            noVideo.play().catch(() => {});
+        }
+    </script>
+</body>
+</html>
